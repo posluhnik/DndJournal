@@ -5,6 +5,14 @@ import type {
 	RecipeIngredient,
 } from "../types";
 
+export function normalizeItemName(value: string): string {
+	return value
+		.normalize("NFC")
+		.trim()
+		.replace(/\s+/gu, " ")
+		.toLocaleLowerCase();
+}
+
 export function resolveBackpackItem(
 	id: string,
 	items: readonly JournalItem[],

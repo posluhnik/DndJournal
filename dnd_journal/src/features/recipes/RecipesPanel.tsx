@@ -10,9 +10,11 @@ import type { useRecipes } from "./useRecipes";
 export function RecipesPanel({
 	collection,
 	backpackItems,
+	onCraft,
 }: {
 	collection: ReturnType<typeof useRecipes>;
 	backpackItems: readonly JournalItem[];
+	onCraft: (id: string) => void;
 }) {
 	const [search, setSearch] = useState("");
 	const [editor, setEditor] = useState<{
@@ -58,7 +60,7 @@ export function RecipesPanel({
 					</button>
 				</div>
 			</div>
-			<div className="table-scroll">
+			<div className="table-scroll" role="region" aria-label="Recipe list" tabIndex={0}>
 				<table className="inventory-table recipes-table">
 					<caption className="sr-only">Recipes</caption>
 					<thead>
@@ -67,7 +69,7 @@ export function RecipesPanel({
 							<th scope="col">Materials</th>
 							<th scope="col">Output</th>
 							<th scope="col">
-								<span className="sr-only">Edit</span>
+								<span className="sr-only">Actions</span>
 							</th>
 						</tr>
 					</thead>
@@ -90,15 +92,25 @@ export function RecipesPanel({
 									{recipe.outputQuantity} × {recipe.output}
 								</td>
 								<td className="row-action">
-									<button
-										className="icon-button"
-										type="button"
-										aria-label={`Edit recipe ${recipe.name}`}
-										title="Edit recipe"
-										onClick={() => edit(recipe)}
-									>
-										<Icon name="pen" size={16} />
-									</button>
+									<div className="transaction-actions">
+										<button
+											className="transaction-button"
+											type="button"
+											aria-label={`Craft ${recipe.name}`}
+											onClick={() => onCraft(recipe.id)}
+										>
+											Craft
+										</button>
+										<button
+											className="icon-button"
+											type="button"
+											aria-label={`Edit recipe ${recipe.name}`}
+											title="Edit recipe"
+											onClick={() => edit(recipe)}
+										>
+											<Icon name="pen" size={16} />
+										</button>
+									</div>
 								</td>
 							</tr>
 						))}

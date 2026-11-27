@@ -5,6 +5,23 @@ import type { CoinCode } from "../features/wallet/currency";
 import { readName } from "../lib/forms";
 import { Modal } from "./Modal";
 
+const itemCategories = [
+	"Armor",
+	"Weapon",
+	"Material",
+	"Other",
+	"Consumable",
+	"Magical Item",
+] as const;
+
+function normalizeCategory(value: string) {
+	const normalized = value.trim().toLowerCase();
+	return (
+		itemCategories.find((category) => category.toLowerCase() === normalized) ??
+		"Other"
+	);
+}
+
 type Props = (
 	| {
 			mode: "backpack";
@@ -35,7 +52,7 @@ export function ItemDialog(props: Props) {
 		const entry: JournalItem = {
 			id: item?.id ?? crypto.randomUUID(),
 			name,
-			category: String(data.get("category") ?? "").trim(),
+			category: normalizeCategory(String(data.get("category") ?? "")),
 			quantity: Number(data.get("quantity")),
 			unitWeight: weight === "" ? undefined : Number(weight),
 			weightUnit: String(data.get("weightUnit") ?? "").trim(),
@@ -69,11 +86,16 @@ export function ItemDialog(props: Props) {
 					</label>
 					<label>
 						Category
-						<input
+						<select
 							name="category"
-							defaultValue={item?.category ?? ""}
-							maxLength={80}
-						/>
+							defaultValue={normalizeCategory(item?.category ?? "")}
+						>
+							{itemCategories.map((category) => (
+								<option key={category} value={category}>
+									{category}
+								</option>
+							))}
+						</select>
 					</label>
 					<div className="form-columns">
 						<label>

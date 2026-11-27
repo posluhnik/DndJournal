@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { KeyboardEvent, ReactNode } from "react";
 import type { InventoryTab } from "../types";
+import type { InventoryFeedback } from "../lib/inventoryTransactions";
 import { Icon } from "../Icons";
 
 const tabs = [
@@ -12,9 +13,11 @@ const tabs = [
 export function CollectionTabs({
 	panels,
 	counts,
+	feedback,
 }: {
 	panels: Record<InventoryTab, ReactNode>;
 	counts: Record<InventoryTab, number>;
+	feedback: InventoryFeedback | null;
 }) {
 	const [activeTab, setActiveTab] = useState<InventoryTab>("backpack");
 
@@ -65,6 +68,14 @@ export function CollectionTabs({
 				role="tabpanel"
 				aria-labelledby={`${activeTab}-tab`}
 			>
+				{feedback?.tab === activeTab && (
+					<p
+						className={`inventory-feedback${feedback.error ? " is-error" : ""}`}
+						role={feedback.error ? "alert" : "status"}
+					>
+						{feedback.message}
+					</p>
+				)}
 				{panels[activeTab]}
 			</div>
 		</section>

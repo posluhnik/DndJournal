@@ -1,4 +1,5 @@
 import type { JournalItem, RecipeIngredient } from "../../types";
+import { normalizeItemName } from "../../lib/backpackLinks";
 
 export type MaterialLine = {
 	text: string;
@@ -12,21 +13,13 @@ export type ManualMaterials = {
 	lines: MaterialLine[];
 };
 
-function normalizeName(value: string): string {
-	return value
-		.normalize("NFC")
-		.trim()
-		.replace(/\s+/gu, " ")
-		.toLocaleLowerCase();
-}
-
 export function parseManualMaterials(
 	text: string,
 	backpack: readonly JournalItem[],
 ): ManualMaterials {
 	const names = new Map<string, JournalItem[]>();
 	for (const item of backpack) {
-		const key = normalizeName(item.name);
+		const key = normalizeItemName(item.name);
 		names.set(key, [...(names.get(key) ?? []), item]);
 	}
 	const linked = new Map<string, RecipeIngredient>();
@@ -55,7 +48,7 @@ export function parseManualMaterials(
 			unlinked(line, "invalid", "Use a positive whole quantity");
 			continue;
 		}
-		const candidates = names.get(normalizeName(match[2])) ?? [];
+		const candidates = names.get(normalizeItemName(match[2])) ?? [];
 		if (!candidates.length) {
 			unlinked(line, "unknown", "Not found in backpack — stays unlinked");
 			continue;

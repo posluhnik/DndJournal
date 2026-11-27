@@ -1,47 +1,38 @@
-use std::time::Duration;
+mod save_files;
+
+use std::{path::PathBuf, time::Duration};
 
 use serde_json::Value;
 use sqlx::{
-    sqlite::{SqliteConnectOptions, SqliteJournalMode, SqlitePoolOptions},
     SqlitePool,
+    migrate::Migrator,
+    sqlite::{SqliteConnectOptions, SqliteJournalMode, SqlitePoolOptions},
 };
 use tauri::{Manager, State};
 
+static MIGRATOR: Migrator = sqlx::migrate!("./migrations");
+
 struct Database {
     pool: SqlitePool,
-    path: String,
+    path: PathBuf,
 }
 
-// Load the saved journal.
-#[tauri::command]
-async fn load_journal(
-    db: State<'_, Database>,
-) -> Result<Value, String> {
-    let payload = sqlx::query_scalar::<_, String>(
-        "SELECT payload FROM journal_state WHERE id = 1",
-    )
-    .fetch_one(&db.pool)
-    .await
-    .map_err(|error| format!("Failed to load journal: {error}"))?;
+async fn read_snapshot(pool: &SqlitePool) -> Result<Value, String> {
+    let payload = sqlx::query_scalar::<_, String>("SELECT payload FROM journal_state WHERE id = 1")
+        .fetch_one(pool)
+        .await
+        .map_err(|error| format!("Failed to load journal: {error}"))?;
 
-    serde_json::from_str(&payload)
-        .map_err(|error| format!("Invalid journal data: {error}"))
+    serde_json::from_str(&payload).map_err(|error| format!("Invalid journal data: {error}"))
 }
 
-// Save the entire journal using one atomic SQL operation.
-#[tauri::command]
-async fn save_journal(
-    db: State<'_, Database>,
-    snapshot: Value,
-) -> Result<(), String> {
+async fn write_snapshot(pool: &SqlitePool, snapshot: &Value) -> Result<(), String> {
     if !snapshot.is_object() {
         return Err("Journal data must be a JSON object".into());
     }
 
-    let payload = serde_json::to_string(&snapshot)
-        .map_err(|error| {
-            format!("Failed to serialize journal data: {error}")
-        })?;
+    let payload = serde_json::to_string(snapshot)
+        .map_err(|error| format!("Failed to serialize journal data: {error}"))?;
 
     sqlx::query(
         r#"
@@ -53,23 +44,33 @@ async fn save_journal(
         "#,
     )
     .bind(payload)
-    .execute(&db.pool)
+    .execute(pool)
     .await
     .map_err(|error| format!("Failed to save journal: {error}"))?;
 
     Ok(())
 }
 
-// Return the exact SQLite database path.
+#[tauri::command]
+async fn load_journal(db: State<'_, Database>) -> Result<Value, String> {
+    read_snapshot(&db.pool).await
+}
+
+#[tauri::command]
+async fn save_journal(db: State<'_, Database>, snapshot: Value) -> Result<(), String> {
+    write_snapshot(&db.pool, &snapshot).await
+}
+
 #[tauri::command]
 fn database_path(db: State<'_, Database>) -> String {
-    db.path.clone()
+    db.path.to_string_lossy().into_owned()
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
             let directory = app.path().app_data_dir()?;
 
@@ -89,17 +90,12 @@ pub fn run() {
                     .connect_with(options)
                     .await?;
 
-                sqlx::migrate!("./migrations")
-                    .run(&pool)
-                    .await?;
+                MIGRATOR.run(&pool).await?;
 
                 Ok::<SqlitePool, Box<dyn std::error::Error>>(pool)
             })?;
 
-            app.manage(Database {
-                pool,
-                path: path.to_string_lossy().into_owned(),
-            });
+            app.manage(Database { pool, path });
 
             Ok(())
         })
@@ -107,6 +103,8 @@ pub fn run() {
             load_journal,
             save_journal,
             database_path,
+            save_files::read_journal_file,
+            save_files::export_journal_file,
         ])
         .run(tauri::generate_context!())
         .expect("Failed to start DndJournal");

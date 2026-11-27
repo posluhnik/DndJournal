@@ -11,11 +11,13 @@ export function ShopPanel({
 	selectedId,
 	onSelect,
 	backpackItems,
+	onBuy,
 }: {
 	shop: ReturnType<typeof useShop>;
 	selectedId: string | null;
 	onSelect: (id: string) => void;
 	backpackItems: readonly JournalItem[];
+	onBuy: (id: string) => void;
 }) {
 	const [search, setSearch] = useState("");
 	const [editor, setEditor] = useState<{
@@ -56,14 +58,14 @@ export function ShopPanel({
 					</button>
 				</div>
 			</div>
-			<div className="table-scroll">
+			<div className="table-scroll" role="region" aria-label="Shop items" tabIndex={0}>
 				<table className="inventory-table shop-table">
 					<caption className="sr-only">Shop catalog</caption>
 					<colgroup>
 						<col className="item-column" />
 						<col className="quantity-column" />
 						<col className="weight-column" />
-						<col className="actions-column" />
+						<col className="shop-actions-column" />
 					</colgroup>
 					<thead>
 						<tr>
@@ -75,7 +77,7 @@ export function ShopPanel({
 								Price
 							</th>
 							<th scope="col">
-								<span className="sr-only">Edit</span>
+								<span className="sr-only">Actions</span>
 							</th>
 						</tr>
 					</thead>
@@ -104,20 +106,30 @@ export function ShopPanel({
 									<span> {item.currency}</span>
 								</td>
 								<td className="row-action">
-									<button
-										className="icon-button"
-										type="button"
-										aria-label={`Edit shop item ${item.name}`}
-										title="Edit shop item"
-										onClick={() =>
-											setEditor({
-												kind: item.kind === "known" ? "known" : "unknown",
-												item,
-											})
-										}
-									>
-										<Icon name="pen" size={16} />
-									</button>
+									<div className="transaction-actions">
+										<button
+											className="transaction-button"
+											type="button"
+											aria-label={`Buy ${item.name}`}
+											onClick={() => onBuy(item.id)}
+										>
+											Buy
+										</button>
+										<button
+											className="icon-button"
+											type="button"
+											aria-label={`Edit shop item ${item.name}`}
+											title="Edit shop item"
+											onClick={() =>
+												setEditor({
+													kind: item.kind === "known" ? "known" : "unknown",
+													item,
+												})
+											}
+										>
+											<Icon name="pen" size={16} />
+										</button>
+									</div>
 								</td>
 							</tr>
 						))}

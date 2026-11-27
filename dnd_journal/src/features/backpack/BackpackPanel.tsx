@@ -41,7 +41,7 @@ export function BackpackPanel({
 					Add item
 				</button>
 			</div>
-			<div className="table-scroll">
+			<div className="table-scroll" role="region" aria-label="Backpack items" tabIndex={0}>
 				<table className="inventory-table">
 					<caption className="sr-only">Backpack inventory</caption>
 					<colgroup>

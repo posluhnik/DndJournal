@@ -13,9 +13,8 @@ export function useWallet() {
 		"wallet",
 		emptyWallet,
 	);
-	const [drafts, setDrafts] = useState<WalletDraft>(() =>
-		walletToDraft(balances),
-	);
+	const [edits, setEdits] = useState<Partial<WalletDraft>>({});
+	const drafts = { ...walletToDraft(balances), ...edits };
 	const [error, setError] = useState("");
 	const [applied, setApplied] = useState(false);
 	const dirty = denominations.some(
@@ -23,7 +22,12 @@ export function useWallet() {
 	);
 
 	function setDraft(code: CoinCode, value: string) {
-		setDrafts((current) => ({ ...current, [code]: value }));
+		setEdits((current) => {
+			const next = { ...current };
+			if (value === String(balances[code])) delete next[code];
+			else next[code] = value;
+			return next;
+		});
 		setError("");
 		setApplied(false);
 	}
@@ -44,8 +48,14 @@ export function useWallet() {
 			setApplied(false);
 			return;
 		}
-		setBalances(parsed.wallet);
-		setDrafts(walletToDraft(parsed.wallet));
+		setBalances((current) => {
+			const updated = { ...current };
+			for (const { code } of denominations) {
+				if (edits[code] !== undefined) updated[code] = parsed.wallet[code];
+			}
+			return updated;
+		});
+		setEdits({});
 		setError("");
 		setApplied(true);
 	}
