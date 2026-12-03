@@ -4,7 +4,7 @@ import type { DrawingTool } from "./types";
 type Props = {
 	tool: DrawingTool;
 	setTool: (tool: DrawingTool) => void;
-	size: number;
+	size: number | null;
 	setSize: (size: number) => void;
 	color: string;
 	setColor: (color: string) => void;
@@ -20,6 +20,7 @@ type Props = {
 };
 
 export function DrawingToolbar(props: Props) {
+	const colorLabel = props.tool === "fill" ? "Fill color" : "Brush color";
 	return (
 		<div className="drawing-toolbar" aria-label="Drawing tools">
 			<div className="tool-group">
@@ -42,6 +43,16 @@ export function DrawingToolbar(props: Props) {
 					onClick={() => props.setTool("eraser")}
 				>
 					<Icon name="eraser" />
+				</button>
+				<button
+					className="icon-button"
+					type="button"
+					title="Fill bucket (G)"
+					aria-label="Fill bucket"
+					aria-pressed={props.tool === "fill"}
+					onClick={() => props.setTool("fill")}
+				>
+					<Icon name="fill" />
 				</button>
 				<span className="tool-divider" />
 				<button
@@ -73,7 +84,8 @@ export function DrawingToolbar(props: Props) {
 						min="1"
 						max="64"
 						step="1"
-						value={props.size}
+						value={props.size ?? ""}
+						disabled={props.size === null}
 						aria-label="Brush size"
 						onChange={(event) => {
 							if (Number.isFinite(event.currentTarget.valueAsNumber))
@@ -85,8 +97,8 @@ export function DrawingToolbar(props: Props) {
 				<input
 					className="brush-color"
 					type="color"
-					aria-label="Brush color"
-					title="Brush color"
+					aria-label={colorLabel}
+					title={colorLabel}
 					value={props.color}
 					onChange={(event) => props.setColor(event.currentTarget.value)}
 				/>

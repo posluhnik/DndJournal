@@ -2,10 +2,17 @@ import { useEffect, useRef, useState } from "react";
 import type { PointerEvent } from "react";
 import { Modal } from "../../components/Modal";
 import { DrawingToolbar } from "./DrawingToolbar";
-import { renderDrawing } from "./renderDrawing";
+import { fillDrawing, renderDrawing } from "./renderDrawing";
 import { shortcutDescriptions } from "./shortcuts";
 import { useDrawingShortcuts } from "./useDrawingShortcuts";
-import type { DrawingHistory, DrawingTool, Point, Stroke } from "./types";
+import type {
+	BrushStroke,
+	DrawingHistory,
+	DrawingTool,
+	FillStroke,
+	Point,
+	Stroke,
+} from "./types";
 
 type Props = {
 	drawing: DrawingHistory;
@@ -24,7 +31,7 @@ export function DrawingWorkspace({
 }: Props) {
 	const workspaceRef = useRef<HTMLElement>(null);
 	const canvasRef = useRef<HTMLCanvasElement>(null);
-	const draftRef = useRef<Stroke | null>(null);
+	const draftRef = useRef<BrushStroke | null>(null);
 	const pointerRef = useRef<number | null>(null);
 	const drawingRef = useRef(drawing);
 	const [tool, setTool] = useState<DrawingTool>("pen");
@@ -32,10 +39,11 @@ export function DrawingWorkspace({
 	const [color, setColor] = useState("#252525");
 	const [expanded, setExpanded] = useState(false);
 	const [showHelp, setShowHelp] = useState(false);
-	const size = sizes[tool];
+	const size = tool === "fill" ? null : sizes[tool];
 	drawingRef.current = drawing;
 
 	function setSize(value: number) {
+		if (tool === "fill") return;
 		setSizes((current) => ({
 			...current,
 			[tool]: Math.max(1, Math.min(64, Math.round(value))),
@@ -47,8 +55,9 @@ export function DrawingWorkspace({
 		{
 			pen: () => setTool("pen"),
 			eraser: () => setTool("eraser"),
-			smaller: () => setSize(size - 1),
-			larger: () => setSize(size + 1),
+			fill: () => setTool("fill"),
+			smaller: () => size !== null && setSize(size - 1),
+			larger: () => size !== null && setSize(size + 1),
 			undo: onUndo,
 			redo: onRedo,
 			clear: onClear,
@@ -85,20 +94,23 @@ export function DrawingWorkspace({
 	function startStroke(event: PointerEvent<HTMLCanvasElement>) {
 		if (event.button !== 0 || pointerRef.current !== null) return;
 		event.preventDefault();
-		event.currentTarget.focus({ preventScroll: true });
-		event.currentTarget.setPointerCapture(event.pointerId);
+		const canvas = event.currentTarget;
+		canvas.focus({ preventScroll: true });
+		const point = pointFromEvent(event);
+		if (tool === "fill") {
+			const fill: FillStroke = { tool, color, point };
+			if (fillDrawing(canvas, drawingRef.current.present, fill)) onStroke(fill);
+			return;
+		}
+		canvas.setPointerCapture(event.pointerId);
 		pointerRef.current = event.pointerId;
 		draftRef.current = {
 			tool,
 			color,
-			width: size / event.currentTarget.getBoundingClientRect().width,
-			points: [pointFromEvent(event)],
+			width: sizes[tool] / canvas.getBoundingClientRect().width,
+			points: [point],
 		};
-		renderDrawing(
-			event.currentTarget,
-			drawingRef.current.present,
-			draftRef.current,
-		);
+		renderDrawing(canvas, drawingRef.current.present, draftRef.current);
 	}
 
 	function continueStroke(event: PointerEvent<HTMLCanvasElement>) {

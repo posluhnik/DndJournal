@@ -1,6 +1,7 @@
 export type DrawingAction =
 	| "pen"
 	| "eraser"
+	| "fill"
 	| "smaller"
 	| "larger"
 	| "undo"
@@ -26,6 +27,7 @@ export function drawingAction(event: KeyInput): DrawingAction | null {
 	}
 	if (key === "b") return "pen";
 	if (key === "e") return "eraser";
+	if (key === "g") return "fill";
 	if (key === "[") return "smaller";
 	if (key === "]") return "larger";
 	if (key === "f") return "expand";
@@ -37,6 +39,7 @@ export function drawingAction(event: KeyInput): DrawingAction | null {
 export const shortcutDescriptions = [
 	{ keys: "B", label: "Pen" },
 	{ keys: "E", label: "Eraser" },
+	{ keys: "G", label: "Fill bucket" },
 	{ keys: "[ / ]", label: "Smaller / larger brush" },
 	{ keys: "Ctrl + Z", label: "Undo" },
 	{ keys: "Ctrl + Shift + Z / Ctrl + Y", label: "Redo" },

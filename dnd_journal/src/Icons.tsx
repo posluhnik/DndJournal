@@ -9,6 +9,7 @@ export type IconName =
 	| "search"
 	| "pen"
 	| "eraser"
+	| "fill"
 	| "undo"
 	| "redo"
 	| "expand"
@@ -69,6 +70,9 @@ const iconPaths: Record<IconName, ReactNode> = {
 	),
 	eraser: (
 		<path d="m4 12 9-9a2 2 0 0 1 3 0l5 5a2 2 0 0 1 0 3L11 21H7l-4-4a3 3 0 0 1 1-5ZM8 8l9 9M11 21h10" />
+	),
+	fill: (
+		<path d="m8 3 10 10-6 6a2 2 0 0 1-3 0l-5-5a2 2 0 0 1 0-3l6-6M4 13h14m2 2c1 1.5 2 2.8 2 4a2 2 0 0 1-4 0c0-1.2 1-2.5 2-4Z" />
 	),
 	undo: <path d="M4 9h10a6 6 0 0 1 0 12M4 9l5-5M4 9l5 5" />,
 	redo: <path d="M20 9H10a6 6 0 0 0 0 12M20 9l-5-5M20 9l-5 5" />,

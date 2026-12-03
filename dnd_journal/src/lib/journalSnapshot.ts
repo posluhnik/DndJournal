@@ -1,3 +1,4 @@
+import { isFillColor } from "../features/drawing/types";
 import { denominations } from "../features/wallet/currency";
 
 export type Snapshot = Record<string, unknown>;
@@ -70,16 +71,19 @@ function isRecipe(value: unknown): boolean {
 	);
 }
 
+function isPoint(value: unknown): boolean {
+	return isRecord(value) && isNumber(value.x) && isNumber(value.y);
+}
+
 function isStroke(value: unknown): boolean {
+	if (!isRecord(value)) return false;
+	if (value.tool === "fill")
+		return isFillColor(value.color) && isPoint(value.point);
 	return (
-		isRecord(value) &&
 		(value.tool === "pen" || value.tool === "eraser") &&
 		isNumber(value.width) &&
 		typeof value.color === "string" &&
-		isList(
-			value.points,
-			(point) => isRecord(point) && isNumber(point.x) && isNumber(point.y),
-		)
+		isList(value.points, isPoint)
 	);
 }
 
