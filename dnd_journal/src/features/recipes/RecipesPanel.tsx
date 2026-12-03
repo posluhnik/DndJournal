@@ -38,6 +38,11 @@ export function RecipesPanel({
 		setEditor(null);
 	}
 
+	function remove(id: string) {
+		collection.removeRecipe(id);
+		setEditor(null);
+	}
+
 	return (
 		<>
 			<div className="inventory-actions creation-toolbar">
@@ -122,6 +127,7 @@ export function RecipesPanel({
 					recipe={editor.recipe}
 					backpackItems={backpackItems}
 					onSave={save}
+					onRemove={remove}
 					onClose={() => setEditor(null)}
 				/>
 			)}
@@ -130,6 +136,7 @@ export function RecipesPanel({
 					recipe={editor.recipe}
 					backpackItems={backpackItems}
 					onSave={save}
+					onRemove={remove}
 					onClose={() => setEditor(null)}
 				/>
 			)}

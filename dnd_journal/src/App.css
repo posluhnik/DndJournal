@@ -672,6 +672,24 @@ textarea:focus-visible {
 	font-weight: 600;
 }
 
+.danger-button {
+	border-color: #d7b6b6;
+	color: #843737;
+}
+
+.remove-record-button {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	margin-right: auto;
+}
+
+.remove-record-message {
+	margin: 0;
+	padding: 20px 24px;
+	overflow-wrap: anywhere;
+}
+
 .sr-only {
 	position: absolute;
 	width: 1px;

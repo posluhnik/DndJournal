@@ -128,6 +128,10 @@ export function BackpackPanel({
 					mode="backpack"
 					item={editor.item}
 					onSave={save}
+					onRemove={(id) => {
+						backpack.removeItem(id);
+						setEditor(null);
+					}}
 					onClose={() => setEditor(null)}
 				/>
 			)}

@@ -2,6 +2,7 @@ import type { FormEvent } from "react";
 import { useState } from "react";
 import type { JournalItem, Recipe } from "../../types";
 import { Modal } from "../../components/Modal";
+import { RemoveRecordButton } from "../../components/RemoveRecordButton";
 import { readName } from "../../lib/forms";
 import { ManualMaterialsField } from "./ManualMaterialsField";
 import { parseManualMaterials } from "./manualMaterials";
@@ -10,11 +11,13 @@ export function RecipeDialog({
 	recipe,
 	backpackItems = [],
 	onSave,
+	onRemove,
 	onClose,
 }: {
 	recipe?: Recipe;
 	backpackItems?: readonly JournalItem[];
 	onSave: (recipe: Recipe) => void;
+	onRemove: (id: string) => void;
 	onClose: () => void;
 }) {
 	const [materials, setMaterials] = useState(recipe?.materials ?? "");
@@ -99,6 +102,13 @@ export function RecipeDialog({
 					</label>
 				</div>
 				<footer className="dialog-footer">
+					{recipe && (
+						<RemoveRecordButton
+							name={recipe.name}
+							collection="recipes"
+							onRemove={() => onRemove(recipe.id)}
+						/>
+					)}
 					<button className="text-button" type="button" onClick={onClose}>
 						Cancel
 					</button>

@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import type { JournalItem, ShopItem } from "../../types";
 import { Modal } from "../../components/Modal";
+import { RemoveRecordButton } from "../../components/RemoveRecordButton";
 import { BackpackItemPicker } from "../../components/BackpackItemPicker";
 import { denominations } from "../wallet/currency";
 import type { CoinCode } from "../wallet/currency";
@@ -12,11 +13,13 @@ export function KnownShopItemDialog({
 	item,
 	backpackItems,
 	onSave,
+	onRemove,
 	onClose,
 }: {
 	item?: ShopItem;
 	backpackItems: readonly JournalItem[];
 	onSave: (item: ShopItem) => void;
+	onRemove: (id: string) => void;
 	onClose: () => void;
 }) {
 	const [sourceId, setSourceId] = useState(item?.sourceItemId ?? "");
@@ -148,6 +151,13 @@ export function KnownShopItemDialog({
 					)}
 				</div>
 				<footer className="dialog-footer">
+					{item && (
+						<RemoveRecordButton
+							name={item.name}
+							collection="the shop"
+							onRemove={() => onRemove(item.id)}
+						/>
+					)}
 					<button className="text-button" type="button" onClick={onClose}>
 						Cancel
 					</button>

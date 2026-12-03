@@ -8,5 +8,8 @@ export function useRecipes() {
 	const saveRecipe = useCallback((recipe: Recipe) => {
 		setRecipes((current) => saveRecord(current, recipe));
 	}, []);
-	return { recipes, saveRecipe };
+	const removeRecipe = useCallback((id: string) => {
+		setRecipes((current) => current.filter((recipe) => recipe.id !== id));
+	}, [setRecipes]);
+	return { recipes, saveRecipe, removeRecipe };
 }

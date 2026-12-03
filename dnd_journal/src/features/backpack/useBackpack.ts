@@ -8,6 +8,9 @@ export function useBackpack() {
 	const saveItem = useCallback((item: JournalItem) => {
 		setItems((current) => saveRecord(current, item));
 	}, []);
+	const removeItem = useCallback((id: string) => {
+		setItems((current) => current.filter((item) => item.id !== id));
+	}, [setItems]);
 	const changeQuantity = useCallback((id: string, delta: number) => {
 		setItems((current) =>
 			current.map((item) =>
@@ -23,5 +26,5 @@ export function useBackpack() {
 			),
 		);
 	}, []);
-	return { items, saveItem, changeQuantity };
+	return { items, saveItem, removeItem, changeQuantity };
 }

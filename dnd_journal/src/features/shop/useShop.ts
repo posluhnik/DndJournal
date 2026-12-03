@@ -8,5 +8,8 @@ export function useShop() {
 	const saveItem = useCallback((item: ShopItem) => {
 		setItems((current) => saveRecord(current, item));
 	}, []);
-	return { items, saveItem };
+	const removeItem = useCallback((id: string) => {
+		setItems((current) => current.filter((item) => item.id !== id));
+	}, [setItems]);
+	return { items, saveItem, removeItem };
 }

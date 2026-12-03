@@ -5,6 +5,7 @@ import type { DescriptionSize } from "./components/ItemDescription";
 import { Modal } from "./components/Modal";
 import { BackpackPanel } from "./features/backpack/BackpackPanel";
 import { useBackpack } from "./features/backpack/useBackpack";
+import { DiceRoller } from "./features/dice/DiceRoller";
 import { DrawingWorkspace } from "./features/drawing/DrawingWorkspace";
 import { useDrawingHistory } from "./features/drawing/useDrawingHistory";
 import { RecipesPanel } from "./features/recipes/RecipesPanel";
@@ -34,13 +35,13 @@ export default function App() {
 	const [descriptionSize, setDescriptionSize] = useState<DescriptionSize>({ width: 280, height: 130 });
 	const [confirmImport, setConfirmImport] = useState(false);
 
-	const selectedPage = selection ? `${selection.tab}:${selection.id}` : "workspace";
 	const selectedShopItem = selection?.tab === "shop"
 		? shop.items.find((item) => item.id === selection.id)
 		: undefined;
 	const selectedItem = selection?.tab === "backpack"
 		? backpack.items.find((item) => item.id === selection.id)
 		: selectedShopItem;
+	const selectedPage = selection && selectedItem ? `${selection.tab}:${selection.id}` : "workspace";
 	const linkedItem = selectedShopItem?.sourceItemId
 		? backpack.items.find((item) => item.id === selectedShopItem.sourceItemId)
 		: undefined;
@@ -215,6 +216,7 @@ export default function App() {
 						}}
 					/>
 				</aside>
+				<DiceRoller />
 			</div>
 		</main>
 	);

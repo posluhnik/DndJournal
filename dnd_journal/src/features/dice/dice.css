@@ -1,0 +1,124 @@
+.dice-launcher,
+.dice-dialog {
+	--dice-inset: 20px;
+	--dice-launcher-size: 50px;
+}
+
+.dice-launcher {
+	position: fixed;
+	right: var(--dice-inset);
+	bottom: var(--dice-inset);
+	z-index: 22;
+	display: grid;
+	place-items: center;
+	width: var(--dice-launcher-size);
+	height: var(--dice-launcher-size);
+	padding: 0;
+	border: 1px solid #222;
+	border-radius: 50%;
+	background: #292929;
+	color: #fff;
+	box-shadow: 0 4px 16px #0003;
+}
+
+.dice-launcher:hover:not(:disabled) {
+	background: #454545;
+}
+
+.item-dialog.dice-dialog {
+	position: fixed;
+	z-index: 23;
+	inset: auto var(--dice-inset) calc(var(--dice-inset) + var(--dice-launcher-size) + 10px) auto;
+	width: min(320px, calc(100vw - 2 * var(--dice-inset)));
+	max-height: calc(100dvh - 2 * var(--dice-inset) - var(--dice-launcher-size) - 10px);
+	margin: 0;
+	overflow: auto;
+	overscroll-behavior: contain;
+}
+
+.dice-tray {
+	position: fixed;
+	inset: 0;
+	z-index: 21;
+	display: block;
+	width: 100%;
+	height: 100%;
+	border: 0;
+	background: transparent;
+	pointer-events: none;
+}
+
+.dice-dialog .dialog-header,
+.dice-dialog .dialog-footer {
+	padding: 14px 18px;
+}
+
+.dialog-fields.dice-quantities {
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 12px;
+	padding: 16px 18px;
+}
+
+.dice-animation {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	padding: 0 18px 12px;
+	color: #666;
+	font-size: 12px;
+}
+
+.dice-animation label {
+	display: flex;
+	align-items: center;
+	gap: 5px;
+}
+
+.dialog-footer.dice-footer {
+	justify-content: space-between;
+}
+
+.dice-actions {
+	display: flex;
+	gap: 8px;
+}
+
+.dice-total {
+	display: flex;
+	align-items: baseline;
+	gap: 8px;
+	font-size: 12px;
+	color: var(--muted);
+}
+
+.dice-total strong {
+	color: #222;
+	font-size: 24px;
+	font-variant-numeric: tabular-nums;
+}
+
+.dice-results {
+	display: grid;
+	gap: 8px;
+	margin: 0;
+	padding: 12px 18px;
+	border-top: 1px solid var(--line);
+	font-size: 12px;
+}
+
+.dice-results > div {
+	display: grid;
+	grid-template-columns: 48px minmax(0, 1fr);
+	gap: 8px;
+}
+
+.dice-results dt {
+	font-weight: 600;
+}
+
+.dice-results dd {
+	margin: 0;
+	overflow-wrap: anywhere;
+}

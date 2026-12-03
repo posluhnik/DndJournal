@@ -4,6 +4,7 @@ import { denominations } from "../features/wallet/currency";
 import type { CoinCode } from "../features/wallet/currency";
 import { readName } from "../lib/forms";
 import { Modal } from "./Modal";
+import { RemoveRecordButton } from "./RemoveRecordButton";
 
 const itemCategories = [
 	"Armor",
@@ -29,7 +30,7 @@ type Props = (
 			onSave: (item: JournalItem) => void;
 	  }
 	| { mode: "shop"; item?: ShopItem; onSave: (item: ShopItem) => void }
-) & { onClose: () => void };
+) & { onClose: () => void; onRemove: (id: string) => void };
 
 export function ItemDialog(props: Props) {
 	const { item, onClose } = props;
@@ -164,6 +165,13 @@ export function ItemDialog(props: Props) {
 					</label>
 				</div>
 				<footer className="dialog-footer">
+					{item && (
+						<RemoveRecordButton
+							name={item.name}
+							collection={isShop ? "the shop" : "the backpack"}
+							onRemove={() => props.onRemove(item.id)}
+						/>
+					)}
 					<button className="text-button" type="button" onClick={onClose}>
 						Cancel
 					</button>

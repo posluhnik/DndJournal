@@ -36,6 +36,11 @@ export function ShopPanel({
 		setEditor(null);
 	}
 
+	function remove(id: string) {
+		shop.removeItem(id);
+		setEditor(null);
+	}
+
 	return (
 		<>
 			<div className="inventory-actions creation-toolbar">
@@ -141,6 +146,7 @@ export function ShopPanel({
 					item={editor.item}
 					backpackItems={backpackItems}
 					onSave={save}
+					onRemove={remove}
 					onClose={() => setEditor(null)}
 				/>
 			)}
@@ -149,6 +155,7 @@ export function ShopPanel({
 					mode="shop"
 					item={editor.item}
 					onSave={save}
+					onRemove={remove}
 					onClose={() => setEditor(null)}
 				/>
 			)}
