@@ -3,6 +3,7 @@ declare module "@3d-dice/dice-box" {
 		constructor(options: {
 			container: string;
 			assetPath: string;
+			offscreen?: boolean;
 			themeColor: string;
 			scale: number;
 		});

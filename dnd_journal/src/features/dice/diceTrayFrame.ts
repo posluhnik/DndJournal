@@ -7,9 +7,14 @@ let ready: Promise<DiceBox> | undefined;
 let rolling = false;
 
 async function initialize() {
+	const userAgent = navigator.userAgent;
+	// WebKitGTK can expose OffscreenCanvas without supporting WebGL in a worker.
+	const usesWebKitGTK = userAgent.includes("Linux") &&
+		userAgent.includes("AppleWebKit/") && userAgent.includes("Version/");
 	const box = new DiceBox({
 		container: "#dice-tray",
 		assetPath: `${import.meta.env.BASE_URL}dice-box/`,
+		offscreen: !usesWebKitGTK,
 		themeColor: "#8a3547",
 		scale: 5,
 	});
@@ -40,8 +45,8 @@ window.addEventListener("message", async (event: MessageEvent<DiceTrayRequest>) 
 		response = await box.roll(
 			dice.map(({ sides, quantity }) => ({ sides, qty: quantity })),
 		);
-	} catch {
-		// The journal can still roll instantly if the graphics engine fails.
+	} catch (error) {
+		console.warn("3D dice roll failed", error);
 	} finally {
 		rolling = false;
 		port.postMessage(response);
