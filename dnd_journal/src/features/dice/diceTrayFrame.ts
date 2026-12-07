@@ -1,21 +1,21 @@
 import DiceBox from "@3d-dice/dice-box";
 import { dieSides, maxAnimatedDice } from "./diceRolls";
 import type { DiceTrayRequest, DiceTrayResponse } from "./diceRolls";
+import { getDiceSkin } from "./diceSkins";
 import "./diceTrayFrame.css";
 
 let ready: Promise<DiceBox> | undefined;
 let rolling = false;
 
 async function initialize() {
-	const userAgent = navigator.userAgent;
-	// WebKitGTK can expose OffscreenCanvas without supporting WebGL in a worker.
-	const usesWebKitGTK = userAgent.includes("Linux") &&
-		userAgent.includes("AppleWebKit/") && userAgent.includes("Version/");
+	const skin = getDiceSkin(new URLSearchParams(window.location.search).get("skin"));
 	const box = new DiceBox({
 		container: "#dice-tray",
 		assetPath: `${import.meta.env.BASE_URL}dice-box/`,
-		offscreen: !usesWebKitGTK,
-		themeColor: "#8a3547",
+		theme: skin.id,
+		themeColor: skin.color,
+		// The glow layer is installed in DiceBox's on-screen renderer.
+		offscreen: false,
 		scale: 5,
 	});
 	if (!box.canvas) throw new Error("WebGL is unavailable.");

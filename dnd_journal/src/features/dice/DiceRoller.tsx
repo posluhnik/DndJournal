@@ -3,10 +3,13 @@ import type { FormEvent } from "react";
 import { Icon } from "../../Icons";
 import { dieSides, maxAnimatedDice, rollInstantly, rollInTray } from "./diceRolls";
 import type { DiceGroup, DiceSelection, DieSides } from "./diceRolls";
+import { diceSkins, getDiceSkin } from "./diceSkins";
+import type { DiceSkin } from "./diceSkins";
 import "./dice.css";
 
 const maxDicePerType = 100;
 const diceDisplayTime = 5000;
+const skinPreferenceKey = "dnd-journal.dice-skin";
 
 type RollResult = {
 	total: number;
@@ -22,18 +25,28 @@ type AnimatedRoll = {
 
 export function DiceRoller() {
 	const launcherRef = useRef<HTMLButtonElement>(null);
+	const skinButtonRef = useRef<HTMLButtonElement>(null);
 	const trayRef = useRef<HTMLIFrameElement>(null);
 	const activeRoll = useRef<AnimatedRoll | null>(null);
 	const nextRollId = useRef(0);
 	const dismissTimer = useRef<number | undefined>(undefined);
 	const menuId = useId();
 	const titleId = useId();
+	const skinOptionsId = useId();
 	const [open, setOpen] = useState(false);
+	const [showSkins, setShowSkins] = useState(false);
+	const [skin, setSkin] = useState(() => {
+		try {
+			return getDiceSkin(window.localStorage.getItem(skinPreferenceKey));
+		} catch {
+			return getDiceSkin(null);
+		}
+	});
 	const [animate, setAnimate] = useState(
 		() => !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
 	);
 	const [animationUnavailable, setAnimationUnavailable] = useState(false);
-	const [scene, setScene] = useState<number | null>(null);
+	const [scene, setScene] = useState<{ id: number; skin: DiceSkin } | null>(null);
 	const [rolling, setRolling] = useState(false);
 	const [quantities, setQuantities] = useState<Partial<Record<DieSides, string>>>(
 		{},
@@ -78,6 +91,24 @@ export function DiceRoller() {
 		setResult(null);
 	}
 
+	function closeSkinOptions() {
+		setShowSkins(false);
+		skinButtonRef.current?.focus();
+	}
+
+	function selectSkin(option: DiceSkin) {
+		if (skin.id !== option.id) {
+			setSkin(option);
+			setAnimationUnavailable(false);
+			try {
+				window.localStorage.setItem(skinPreferenceKey, option.id);
+			} catch {
+				// The selection still works for the current session.
+			}
+		}
+		closeSkinOptions();
+	}
+
 	function rollDice(event: FormEvent<HTMLFormElement>) {
 		event.preventDefault();
 		if (activeRoll.current || !hasDice || !event.currentTarget.checkValidity()) return;
@@ -91,8 +122,9 @@ export function DiceRoller() {
 
 		const id = ++nextRollId.current;
 		activeRoll.current = { id, dice: selected, controller: new AbortController(), started: false };
+		setShowSkins(false);
 		setRolling(true);
-		setScene(id);
+		setScene({ id, skin });
 	}
 
 	async function animateRoll(id: number) {
@@ -107,7 +139,7 @@ export function DiceRoller() {
 			if (signal.aborted) return;
 			finishRoll(groups);
 			dismissTimer.current = window.setTimeout(() => {
-				setScene((current) => current === id ? null : current);
+				setScene((current) => current?.id === id ? null : current);
 			}, diceDisplayTime);
 		} catch {
 			if (!signal.aborted) {
@@ -127,14 +159,14 @@ export function DiceRoller() {
 		<>
 			{scene !== null && (
 				<iframe
-					key={scene}
+					key={scene.id}
 					ref={trayRef}
 					className="dice-tray"
 					title="3D dice tray"
-					src={`${import.meta.env.BASE_URL}dice-tray.html`}
+					src={`${import.meta.env.BASE_URL}dice-tray.html?skin=${scene.skin.id}`}
 					tabIndex={-1}
 					aria-hidden="true"
-					onLoad={() => void animateRoll(scene)}
+					onLoad={() => void animateRoll(scene.id)}
 				/>
 			)}
 			<button
@@ -146,7 +178,10 @@ export function DiceRoller() {
 				aria-haspopup="dialog"
 				aria-expanded={open}
 				aria-controls={open ? menuId : undefined}
-				onClick={() => setOpen((current) => !current)}
+				onClick={() => {
+					setShowSkins(false);
+					setOpen((current) => !current);
+				}}
 			>
 				<Icon name="dice" size={26} />
 			</button>
@@ -159,7 +194,8 @@ export function DiceRoller() {
 					onKeyDown={(event) => {
 						if (event.key !== "Escape") return;
 						event.stopPropagation();
-						setOpen(false);
+						if (showSkins) closeSkinOptions();
+						else setOpen(false);
 					}}
 				>
 					<header className="dialog-header">
@@ -213,11 +249,39 @@ export function DiceRoller() {
 								/>
 								3D animation
 							</label>
+							<button
+								ref={skinButtonRef}
+								className="text-button dice-skin-button"
+								type="button"
+								aria-expanded={showSkins}
+								aria-controls={showSkins ? skinOptionsId : undefined}
+								disabled={rolling}
+								onClick={() => setShowSkins((current) => !current)}
+							>
+								<span className="dice-skin-swatch" style={{ backgroundColor: skin.color }} aria-hidden="true" />
+								Skin: {skin.label}
+							</button>
+							{showSkins && (
+								<div id={skinOptionsId} className="dice-skin-options" role="group" aria-label="Dice skins">
+									{diceSkins.map((option) => (
+										<button
+											key={option.id}
+											className="text-button dice-skin-button"
+											type="button"
+											aria-pressed={skin.id === option.id}
+											onClick={() => selectSkin(option)}
+										>
+											<span className="dice-skin-swatch" style={{ backgroundColor: option.color }} aria-hidden="true" />
+											{option.label}
+										</button>
+									))}
+								</div>
+							)}
 							{animationUnavailable && (
-								<span role="status">3D unavailable. Rolls are instant.</span>
+								<span className="dice-animation-note" role="status">3D unavailable. Rolls are instant.</span>
 							)}
 							{animationEnabled && tooManyToAnimate && (
-								<span>Rolls over {maxAnimatedDice} dice are instant.</span>
+								<span className="dice-animation-note">Rolls over {maxAnimatedDice} dice are instant.</span>
 							)}
 						</div>
 						<div className="dialog-footer dice-footer">

@@ -4,7 +4,8 @@ declare module "@3d-dice/dice-box" {
 			container: string;
 			assetPath: string;
 			offscreen?: boolean;
-			themeColor: string;
+			theme?: string;
+			themeColor?: string;
 			scale: number;
 		});
 		canvas?: HTMLCanvasElement;

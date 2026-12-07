@@ -1,0 +1,17 @@
+{
+	"name": "Stained Dice",
+	"systemName": "myskin",
+	"author": "Alexander",
+  "version": 0.2,
+	"material": {
+		"type": "standard",
+		"diffuseTexture": "stained.png",
+		"glowFromDiffuse": true,
+		"diffuseLevel": 1,
+		"bumpTexture": "../default/normal.png",
+		"bumpLevel": 0.5,
+		"specularTexture": "../default/specular.jpg",
+		"specularPower": 1
+	},
+	"diceAvailable": ["d4","d6","d8","d10","d12","d20","d100"]
+}

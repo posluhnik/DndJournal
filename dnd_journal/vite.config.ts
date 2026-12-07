@@ -1,12 +1,17 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import { diceBoxGlow } from "./vite.diceGlow.mjs";
 // @ts-expect-error type error without @types/node package
 import process from "node:process";
 const host = process.env.TAURI_DEV_HOST;
 
 // https://vite.dev/config/
 export default defineConfig(() => ({
-  plugins: [react()],
+  plugins: [diceBoxGlow(), react()],
+  optimizeDeps: {
+    // Keep the virtual dice renderer and the glow layer on the same Babylon modules in dev.
+    exclude: ["@3d-dice/dice-box", "@babylonjs/core", "@babylonjs/materials"],
+  },
   build: {
     rollupOptions: {
       input: { journal: "index.html", diceTray: "dice-tray.html" },

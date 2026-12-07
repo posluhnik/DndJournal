@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="12 12 72 72">
+	<title>Pink twenty-sided die</title>
+	<defs>
+		<clipPath id="die-outline">
+			<path d="M48 12 75 31 84 66 48 84 12 66 21 31Z"/>
+		</clipPath>
+	</defs>
+	<g clip-path="url(#die-outline)">
+		<path fill="#ad1457" d="M0 0h96v96H0z"/>
+		<path fill="#f48fb1" d="M48 12v12L24 60l-12 6 9-35Z"/>
+		<path fill="#f06292" d="M48 12l27 19-27-7Z"/>
+		<path fill="#f8bbd0" d="M21 31l27-7-24 36Z"/>
+		<path fill="#c2185b" d="M48 24l27 7-3 29Z"/>
+		<path fill="#ec407a" d="M12 66l12-6 24 24Z"/>
+		<path fill="#880e4f" d="M72 60l12 6-36 18Z"/>
+		<path fill="#d81b60" d="M48 24l24 36-24 24-24-24Z"/>
+		<path fill="#e91e63" d="M48 24l24 36H24Z"/>
+	</g>
+</svg>
