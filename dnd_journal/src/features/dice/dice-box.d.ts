@@ -7,6 +7,7 @@ declare module "@3d-dice/dice-box" {
 			theme?: string;
 			themeColor?: string;
 			scale: number;
+			onThemeConfigLoaded?: (theme?: { stylesheet?: unknown }) => void;
 		});
 		canvas?: HTMLCanvasElement;
 		init(): Promise<DiceBox>;

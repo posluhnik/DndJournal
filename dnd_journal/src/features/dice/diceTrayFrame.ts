@@ -7,19 +7,42 @@ import "./diceTrayFrame.css";
 let ready: Promise<DiceBox> | undefined;
 let rolling = false;
 
+function loadSkinStyles(href: string): Promise<void> {
+	return new Promise((resolve) => {
+		const link = document.createElement("link");
+		link.rel = "stylesheet";
+		link.href = href;
+		link.onload = () => resolve();
+		link.onerror = () => {
+			console.warn("Could not load dice skin stylesheet", href);
+			link.remove();
+			resolve();
+		};
+		document.head.append(link);
+	});
+}
+
 async function initialize() {
 	const skin = getDiceSkin(new URLSearchParams(window.location.search).get("skin"));
+	const assetPath = `${import.meta.env.BASE_URL}dice-box/`;
+	let skinStyles: Promise<void> | undefined;
 	const box = new DiceBox({
 		container: "#dice-tray",
-		assetPath: `${import.meta.env.BASE_URL}dice-box/`,
+		assetPath,
 		theme: skin.id,
 		themeColor: skin.color,
 		// The glow layer is installed in DiceBox's on-screen renderer.
 		offscreen: false,
 		scale: 5,
+		onThemeConfigLoaded: (theme) => {
+			if (theme?.stylesheet === "skin.css") {
+				skinStyles ??= loadSkinStyles(`${assetPath}themes/${skin.id}/skin.css`);
+			}
+		},
 	});
 	if (!box.canvas) throw new Error("WebGL is unavailable.");
 	await box.init();
+	await skinStyles;
 	return box;
 }
 
